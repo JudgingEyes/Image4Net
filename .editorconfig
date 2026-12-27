@@ -1,0 +1,48 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.cs]
+csharp_style_namespace_declarations = block_scoped:warning
+csharp_new_line_before_open_brace = all
+csharp_indent_case_contents = true
+csharp_indent_switch_labels = true
+csharp_preserve_single_line_blocks = true
+csharp_preserve_single_line_statements = true
+# Nesting and lock exceptions in docs/coding-style.md need manual brace decisions.
+csharp_prefer_braces = false:none
+dotnet_style_prefer_auto_properties = true:suggestion
+csharp_style_expression_bodied_properties = false:suggestion
+csharp_style_expression_bodied_accessors = true:suggestion
+csharp_style_expression_bodied_methods = false:warning
+csharp_style_expression_bodied_constructors = false:warning
+csharp_style_expression_bodied_indexers = false:suggestion
+csharp_style_expression_bodied_operators = false:warning
+csharp_style_expression_bodied_local_functions = false:warning
+csharp_style_expression_bodied_lambdas = true:suggestion
+dotnet_style_qualification_for_field = false:suggestion
+
+# XML docs only where useful, on types and public methods/constructors.
+# Other members use short // comments; omit obvious descriptions.
+dotnet_diagnostic.CS1591.severity = none
+
+dotnet_naming_rule.private_fields_use_underscore.severity = warning
+dotnet_naming_rule.private_fields_use_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_use_underscore.style = underscore_camel_case
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+
+dotnet_naming_rule.public_properties_use_pascal_case.severity = warning
+dotnet_naming_rule.public_properties_use_pascal_case.symbols = public_properties
+dotnet_naming_rule.public_properties_use_pascal_case.style = pascal_case
+dotnet_naming_symbols.public_properties.applicable_kinds = property
+dotnet_naming_symbols.public_properties.applicable_accessibilities = public
+dotnet_naming_style.pascal_case.capitalization = pascal_case

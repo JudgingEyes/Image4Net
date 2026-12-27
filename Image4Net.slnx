@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="Image4Net/Image4Net.csproj" />
+  <Folder Name="/tests/">
+    <Project Path="tests/Image4Net.Tests/Image4Net.Tests.csproj" />
+  </Folder>
+</Solution>
