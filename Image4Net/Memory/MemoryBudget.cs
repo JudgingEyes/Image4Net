@@ -1,10 +1,14 @@
 namespace JudgingEyes.Image4Net.Memory
 {
     /// <summary>
-    /// Thread-safe budget for live pixel storage, in bytes.
+    /// Thread-safe accounting for reserved pixel and working-memory capacity, in bytes.
     /// </summary>
     /// <remarks>
-    /// Pool retention, managed object overhead and codec working memory are outside this budget.
+    /// Images and memory owners must remain strongly reachable and undisposed through all borrowed
+    /// Memory and Span use. Finalization follows reservation reachability, not aliased buffers;
+    /// this is not a hard ceiling on live buffer bytes or process RAM. Pool retention and managed
+    /// object overhead are outside this budget. Working memory counts only when it comes from
+    /// ImageConfiguration.Allocate.
     /// </remarks>
     public sealed class MemoryBudget
     {
@@ -21,7 +25,7 @@ namespace JudgingEyes.Image4Net.Memory
         }
 
         /// <summary>
-        /// Reserves bytes until the reservation is disposed.
+        /// Reserves bytes until the reservation is disposed or finalized after abandonment.
         /// </summary>
         public MemoryReservation Reserve(long byteCount)
         {
