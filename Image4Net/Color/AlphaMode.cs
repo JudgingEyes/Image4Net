@@ -1,5 +1,8 @@
 namespace JudgingEyes.Image4Net.Color
 {
+    /// <summary>
+    /// Alpha interpretation.
+    /// </summary>
     public enum AlphaMode
     {
         None,

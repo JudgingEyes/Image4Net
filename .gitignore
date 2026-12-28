@@ -7,3 +7,6 @@
 artifacts/
 TestResults/
 .DS_Store
+NOTE.md
+docs/architecture.md
+docs/coding-style.md

@@ -3,6 +3,9 @@ using JudgingEyes.Image4Net.Memory;
 
 namespace JudgingEyes.Image4Net
 {
+    /// <summary>
+    /// Immutable settings and shared, thread-safe services.
+    /// </summary>
     public sealed class ImageConfiguration
     {
         public static ImageConfiguration Default { get; } = new();

@@ -5,6 +5,9 @@ using JudgingEyes.Image4Net.PixelFormats;
 
 namespace JudgingEyes.Image4Net
 {
+    /// <summary>
+    /// Immutable dimensions, pixel layout, color interpretation and metadata for a raster.
+    /// </summary>
     public sealed record ImageDescriptor
     {
         public ImageSize Size { get; }
@@ -29,6 +32,14 @@ namespace JudgingEyes.Image4Net
         {
             size.Validate();
             pixelFormat.Validate();
+            
+            if (!Enum.IsDefined(alphaMode))
+                throw new ArgumentOutOfRangeException(nameof(alphaMode));
+            
+            bool hasAlpha = pixelFormat.ChannelOrder is PixelChannelOrder.RGBA or PixelChannelOrder.BGRA;
+            
+            if (hasAlpha == (alphaMode == AlphaMode.None))
+                throw new ArgumentException("Alpha interpretation must match the pixel channel layout", nameof(alphaMode));
             
             Size = size;
             PixelFormat = pixelFormat;

@@ -2,6 +2,9 @@ using System.Collections.ObjectModel;
 
 namespace JudgingEyes.Image4Net.Metadata
 {
+    /// <summary>
+    /// Immutable textual metadata.
+    /// </summary>
     public sealed class ImageMetadata
     {
         public static ImageMetadata Empty { get; } = new();
@@ -18,6 +21,8 @@ namespace JudgingEyes.Image4Net.Metadata
             {
                 foreach ((string key, string value) in properties)
                 {
+                    ArgumentException.ThrowIfNullOrWhiteSpace(key);
+                    ArgumentNullException.ThrowIfNull(value);
                     copy.Add(key, value);
                 }
             }
@@ -30,6 +35,8 @@ namespace JudgingEyes.Image4Net.Metadata
         /// </summary>
         public ImageMetadata WithProperty(string key, string value)
         {
+            ArgumentException.ThrowIfNullOrWhiteSpace(key);
+            ArgumentNullException.ThrowIfNull(value);
             Dictionary<string, string> copy = new(Properties, StringComparer.Ordinal) { [key] = value };
             return new ImageMetadata(copy);
         }
