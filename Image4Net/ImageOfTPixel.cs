@@ -10,7 +10,9 @@ namespace JudgingEyes.Image4Net
     /// Mutable raster with contiguous typed pixels and optional row padding.
     /// </summary>
     /// <remarks>
-    /// The image owns its buffer. Spans are borrowed and become invalid when it is disposed.
+    /// The image owns its buffer. Keep it strongly reachable and undisposed until the last use
+    /// of every borrowed span. Use a using scope, or GC.KeepAlive(image) after the last borrowed
+    /// use when needed. Spans do not retain the image or its budget reservation.
     /// Concurrent pixel access, processing and disposal require caller synchronization.
     /// This initial implementation is single-frame and limited to one contiguous buffer.
     /// </remarks>
@@ -60,8 +62,12 @@ namespace JudgingEyes.Image4Net
         }
 
         /// <summary>
-        /// Borrows an active row, excluding padding, until disposal.
+        /// Borrows an active row, excluding padding.
         /// </summary>
+        /// <remarks>
+        /// Keep the image strongly reachable and undisposed until the span's last use.
+        /// A using scope or GC.KeepAlive(image) after that use preserves the required lifetime.
+        /// </remarks>
         public Span<TPixel> GetPixelRowSpan(int y)
         {
             ThrowIfDisposed();

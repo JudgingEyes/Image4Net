@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace JudgingEyes.Image4Net.PixelFormats
@@ -16,6 +17,27 @@ namespace JudgingEyes.Image4Net.PixelFormats
         public Gray8(byte value)
         {
             Value = value;
+        }
+
+        public static Gray8 FromRgba32(Rgba32 pixel)
+        {
+            return new Gray8(PixelMath.ToLuma8(pixel));
+        }
+
+        public static Gray8 FromVector4(Vector4 pixel)
+        {
+            return new Gray8(PixelMath.ToLuma8(pixel));
+        }
+
+        public readonly Rgba32 ToRgba32()
+        {
+            return new Rgba32(Value, Value, Value);
+        }
+
+        public readonly Vector4 ToVector4()
+        {
+            float value = Value / (float)byte.MaxValue;
+            return new Vector4(value, value, value, 1);
         }
     }
 }

@@ -3,32 +3,45 @@ using System.Runtime.CompilerServices;
 
 namespace JudgingEyes.Image4Net.Memory
 {
-    internal sealed class PixelBuffer<TPixel> : IDisposable where TPixel : unmanaged
+    internal sealed class PixelBuffer<TPixel> : IMemoryOwner<TPixel> where TPixel : unmanaged
     {
-        private readonly IMemoryOwner<TPixel> _owner;
         private readonly MemoryReservation _reservation;
         private readonly MemoryReservation? _paddingReservation;
-        private bool _disposed;
+        //null when disposed
+        private IMemoryOwner<TPixel>? _owner;
+        private Memory<TPixel> _memory;
 
-        internal Memory<TPixel> Memory { get; }
+        public Memory<TPixel> Memory
+        {
+            get
+            {
+                ObjectDisposedException.ThrowIf(_owner is null, this);
+                return _memory;
+            }
+        }
 
         private PixelBuffer(IMemoryOwner<TPixel> owner, MemoryReservation reservation, MemoryReservation? paddingReservation, int length)
         {
             _owner = owner;
             _reservation = reservation;
             _paddingReservation = paddingReservation;
-            Memory = owner.Memory[..length];
+            _memory = owner.Memory[..length];
         }
 
         public void Dispose()
         {
-            if (_disposed)
+            IMemoryOwner<TPixel>? owner = Interlocked.Exchange(ref _owner, null);
+
+            if (owner is null)
                 return;
-            _disposed = true;
+
+            //a disposed image must not keep the buffer reachable
+            _memory = default;
+
             try
             {
-                try { _owner.Memory.Span.Clear(); }
-                finally { _owner.Dispose(); }
+                try { owner.Memory.Span.Clear(); }
+                finally { owner.Dispose(); }
             }
             finally
             {
@@ -43,14 +56,19 @@ namespace JudgingEyes.Image4Net.Memory
             MemoryReservation reservation = configuration.MemoryBudget.Reserve(requestedBytes);
             IMemoryOwner<TPixel>? owner = null;
             MemoryReservation? paddingReservation = null;
+
             try
             {
                 owner = configuration.MemoryAllocator.Allocate<TPixel>(length);
+
                 if (owner.Memory.Length < length)
                     throw new InvalidOperationException("The pixel allocator returned less memory than requested.");
+
                 long actualBytes = checked((long)owner.Memory.Length * Unsafe.SizeOf<TPixel>());
+
                 if (actualBytes > requestedBytes)
                     paddingReservation = configuration.MemoryBudget.Reserve(actualBytes - requestedBytes);
+
                 owner.Memory.Span.Clear();
                 return new PixelBuffer<TPixel>(owner, reservation, paddingReservation, length);
             }

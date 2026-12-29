@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace JudgingEyes.Image4Net.PixelFormats
@@ -31,6 +32,27 @@ namespace JudgingEyes.Image4Net.PixelFormats
             G = g;
             B = b;
             A = a;
+        }
+
+        public static Rgba32 FromRgba32(Rgba32 pixel)
+        {
+            return pixel;
+        }
+
+        public static Rgba32 FromVector4(Vector4 pixel)
+        {
+            Vector4 scaled = PixelMath.ScaleToByte(pixel);
+            return new Rgba32((byte)scaled.X, (byte)scaled.Y, (byte)scaled.Z, (byte)scaled.W);
+        }
+
+        public readonly Rgba32 ToRgba32()
+        {
+            return this;
+        }
+
+        public readonly Vector4 ToVector4()
+        {
+            return new Vector4(R, G, B, A) / byte.MaxValue;
         }
     }
 }
